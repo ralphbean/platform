@@ -240,7 +240,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: registry-cache-test-${{ github.event.inputs.component }}-iter${{ github.event.inputs.test_iteration }}
           path: test-results/

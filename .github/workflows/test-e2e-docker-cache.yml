@@ -328,7 +328,7 @@ jobs:
 
       - name: Upload test results
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: cypress-screenshots-iter${{ github.event.inputs.test_iteration }}
           path: e2e/cypress/screenshots
@@ -337,7 +337,7 @@ jobs:
 
       - name: Upload test videos
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: cypress-videos-iter${{ github.event.inputs.test_iteration }}
           path: e2e/cypress/videos
@@ -428,7 +428,7 @@ jobs:
 
       - name: Upload test results JSON
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-cache-test-results-iter${{ github.event.inputs.test_iteration }}
           path: test-results/
