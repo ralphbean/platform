@@ -43,6 +43,9 @@ patches:
     kind: Deployment
     name: unleash
     version: v1
+- path: pvc-reclaim-policy-patch.yaml
+  target:
+    kind: PersistentVolumeClaim
 
 # Production images
 images:

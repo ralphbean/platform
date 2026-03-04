@@ -1,0 +1,8 @@
+# MPP preprod requires kubernetes.io/reclaimPolicy annotation on all PVCs
+# (enforced by storage-admission-webhook.paas.redhat.com)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: placeholder
+  annotations:
+    kubernetes.io/reclaimPolicy: Delete
