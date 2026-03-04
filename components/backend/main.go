@@ -13,6 +13,7 @@ import (
 	"ambient-code-backend/github"
 	"ambient-code-backend/handlers"
 	"ambient-code-backend/k8s"
+	"ambient-code-backend/ldap"
 	"ambient-code-backend/server"
 	"ambient-code-backend/websocket"
 
@@ -130,6 +131,14 @@ func main() {
 	git.GitHubTokenManager = github.Manager
 	git.GetBackendNamespace = func() string {
 		return server.Namespace
+	}
+
+	// Initialize LDAP client (optional - enabled when LDAP_URL is set)
+	if ldapURL := os.Getenv("LDAP_URL"); ldapURL != "" {
+		ldapBaseDN := getEnvOrDefault("LDAP_BASE_DN", "ou=users,dc=redhat,dc=com")
+		skipTLS := os.Getenv("LDAP_SKIP_TLS_VERIFY") == "true"
+		handlers.LDAPClient = ldap.NewClient(ldapURL, ldapBaseDN, skipTLS)
+		log.Printf("LDAP client initialized: %s (base DN: %s, skipTLSVerify: %v)", ldapURL, ldapBaseDN, skipTLS)
 	}
 
 	// Initialize GitHub auth handlers
