@@ -1,8 +1,11 @@
-# MPP preprod requires kubernetes.io/reclaimPolicy annotation on all PVCs
-# (enforced by storage-admission-webhook.paas.redhat.com)
+# MPP preprod storage admission webhook enforces:
+# 1. kubernetes.io/reclaimPolicy annotation on all PVCs
+# 2. storageClassName must be aws-ebs or aws-efs-* (not gp3-csi)
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: placeholder
   annotations:
     kubernetes.io/reclaimPolicy: Delete
+spec:
+  storageClassName: aws-ebs
