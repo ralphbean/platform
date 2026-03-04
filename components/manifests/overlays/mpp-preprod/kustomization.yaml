@@ -1,0 +1,106 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+metadata:
+  name: ambient-mpp-preprod
+
+# Namespace for all resources
+namespace: ambient-code--runtime-int
+
+# Namespace-scoped resources only (excludes namespace.yaml, crds/, rbac/)
+# ArgoCD manages cluster-scoped resources separately on MPP clusters.
+resources:
+- ../../base/backend-deployment.yaml
+- ../../base/frontend-deployment.yaml
+- ../../base/operator-deployment.yaml
+- ../../base/public-api-deployment.yaml
+- ../../base/workspace-pvc.yaml
+- ../../base/minio-deployment.yaml
+- ../../base/postgresql-deployment.yaml
+- ../../base/ambient-api-server-secrets.yml
+- ../../base/ambient-api-server-db.yml
+- ../../base/ambient-api-server-service.yml
+- ../../base/unleash-deployment.yaml
+- ../../base/agent-registry-configmap.yaml
+- ../production/ambient-api-server-route.yaml
+- ../production/route.yaml
+- ../production/backend-route.yaml
+- ../production/public-api-route.yaml
+- ../production/unleash-route.yaml
+- operator-config-openshift.yaml
+
+# Model manifest ConfigMap (single source of truth for available models)
+# Feature flags ConfigMap (generic flags synced to Unleash on startup)
+configMapGenerator:
+- name: ambient-models
+  files:
+  - ../../base/models.json
+  options:
+    disableNameSuffixHash: true
+- name: ambient-flags
+  files:
+  - ../../base/flags.json
+  options:
+    disableNameSuffixHash: true
+
+# Patches for preprod environment
+patches:
+- path: ../production/frontend-oauth-deployment-patch.yaml
+  target:
+    kind: Deployment
+    name: frontend
+- path: ../production/frontend-oauth-service-patch.yaml
+  target:
+    kind: Service
+    name: frontend-service
+- path: ../production/postgresql-json-patch.yaml
+  target:
+    group: apps
+    kind: Deployment
+    name: postgresql
+    version: v1
+- path: ../production/unleash-init-db-patch.yaml
+  target:
+    group: apps
+    kind: Deployment
+    name: unleash
+    version: v1
+
+# Production images
+images:
+- name: quay.io/ambient_code/vteam_api_server:latest
+  newName: quay.io/ambient_code/vteam_api_server
+  newTag: latest
+- name: quay.io/ambient_code/vteam_backend
+  newName: quay.io/ambient_code/vteam_backend
+  newTag: latest
+- name: quay.io/ambient_code/vteam_backend:latest
+  newName: quay.io/ambient_code/vteam_backend
+  newTag: latest
+- name: quay.io/ambient_code/vteam_claude_runner
+  newName: quay.io/ambient_code/vteam_claude_runner
+  newTag: latest
+- name: quay.io/ambient_code/vteam_claude_runner:latest
+  newName: quay.io/ambient_code/vteam_claude_runner
+  newTag: latest
+- name: quay.io/ambient_code/vteam_frontend
+  newName: quay.io/ambient_code/vteam_frontend
+  newTag: latest
+- name: quay.io/ambient_code/vteam_frontend:latest
+  newName: quay.io/ambient_code/vteam_frontend
+  newTag: latest
+- name: quay.io/ambient_code/vteam_operator
+  newName: quay.io/ambient_code/vteam_operator
+  newTag: latest
+- name: quay.io/ambient_code/vteam_operator:latest
+  newName: quay.io/ambient_code/vteam_operator
+  newTag: latest
+- name: quay.io/ambient_code/vteam_public_api
+  newName: quay.io/ambient_code/vteam_public_api
+  newTag: latest
+- name: quay.io/ambient_code/vteam_public_api:latest
+  newName: quay.io/ambient_code/vteam_public_api
+  newTag: latest
+- name: quay.io/ambient_code/vteam_state_sync:latest
+  newName: quay.io/ambient_code/vteam_state_sync
+  newTag: latest
