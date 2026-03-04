@@ -1,0 +1,9 @@
+# Patch to add OpenShift-specific namespace annotations
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ambient-code--runtime-int
+  annotations:
+    openshift.io/description: "Ambient Code Platform - MPP preprod environment"
+    openshift.io/display-name: "Ambient Code (preprod)"
+    openshift.io/cluster-monitoring: "true"

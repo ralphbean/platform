@@ -7,59 +7,37 @@ metadata:
 # Namespace for all resources
 namespace: ambient-code--runtime-int
 
-# Namespace-scoped resources only (excludes namespace.yaml, crds/, rbac/)
-# ArgoCD manages cluster-scoped resources separately on MPP clusters.
+# Resources (base + preprod-specific)
 resources:
-- ../../base/backend-deployment.yaml
-- ../../base/frontend-deployment.yaml
-- ../../base/operator-deployment.yaml
-- ../../base/public-api-deployment.yaml
-- ../../base/workspace-pvc.yaml
-- ../../base/minio-deployment.yaml
-- ../../base/postgresql-deployment.yaml
-- ../../base/ambient-api-server-secrets.yml
-- ../../base/ambient-api-server-db.yml
-- ../../base/ambient-api-server-service.yml
-- ../../base/unleash-deployment.yaml
-- ../../base/agent-registry-configmap.yaml
-- ../production/ambient-api-server-route.yaml
-- ../production/route.yaml
-- ../production/backend-route.yaml
-- ../production/public-api-route.yaml
-- ../production/unleash-route.yaml
+- ../../base
+- ambient-api-server-route.yaml
+- route.yaml
+- backend-route.yaml
+- public-api-route.yaml
+- unleash-route.yaml
 - operator-config-openshift.yaml
-
-# Model manifest ConfigMap (single source of truth for available models)
-# Feature flags ConfigMap (generic flags synced to Unleash on startup)
-configMapGenerator:
-- name: ambient-models
-  files:
-  - ../../base/models.json
-  options:
-    disableNameSuffixHash: true
-- name: ambient-flags
-  files:
-  - ../../base/flags.json
-  options:
-    disableNameSuffixHash: true
 
 # Patches for preprod environment
 patches:
-- path: ../production/frontend-oauth-deployment-patch.yaml
+- path: namespace-patch.yaml
+  target:
+    kind: Namespace
+    name: ambient-code
+- path: frontend-oauth-deployment-patch.yaml
   target:
     kind: Deployment
     name: frontend
-- path: ../production/frontend-oauth-service-patch.yaml
+- path: frontend-oauth-service-patch.yaml
   target:
     kind: Service
     name: frontend-service
-- path: ../production/postgresql-json-patch.yaml
+- path: postgresql-json-patch.yaml
   target:
     group: apps
     kind: Deployment
     name: postgresql
     version: v1
-- path: ../production/unleash-init-db-patch.yaml
+- path: unleash-init-db-patch.yaml
   target:
     group: apps
     kind: Deployment
