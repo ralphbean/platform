@@ -4,6 +4,7 @@ on:
     paths:
       - .github/workflows/test-preprod-runner.yml
       - scripts/verify-preprod-access.sh
+      - components/manifests/**
   workflow_dispatch:
 
 jobs:
@@ -13,8 +14,6 @@ jobs:
       - run: echo "Hello from $(hostname)"
 
       - uses: actions/checkout@v4
-        with:
-          sparse-checkout: scripts
 
       - name: Install oc
         uses: redhat-actions/oc-installer@v1
@@ -23,3 +22,8 @@ jobs:
 
       - name: Verify cluster access
         run: ./scripts/verify-preprod-access.sh
+
+      - name: Validate mpp-preprod overlay (server-side dry-run)
+        run: |
+          oc kustomize components/manifests/overlays/mpp-preprod | \
+            oc apply --dry-run=server -f - -n ambient-code--runtime-int
